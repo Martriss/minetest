@@ -1,54 +1,42 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
-public class TerrainGenerator : MonoBehaviour
+public class Chunk
 {
+    GameObject chunkObject;
+    MeshFilter meshFilter;
+    MeshCollider meshCollider;
+    private MeshRenderer meshRenderer;
     private const int width = 16;
     private const int height = 64;
-    public float noiseScale = 0.02f;
-    public int seed = 0;
+    public float noiseScale = 0.25f;
     private int[,,] cubes = new int[width, height, width];
-    private Mesh mesh;
 
-    private void Start()
+    public Chunk(int x, int z, Material material)
     {
-        mesh = new();
+        chunkObject = new();
+        meshFilter = chunkObject.AddComponent<MeshFilter>();
+        meshCollider = chunkObject.AddComponent<MeshCollider>();
+        meshRenderer = chunkObject.AddComponent<MeshRenderer>();
+        meshRenderer.material = material;
+
+        chunkObject.transform.position = new(x * width, 0f, z * width);
+
         GenerateTerrainData();
         GenerateTerrainMesh();
     }
 
-    private void Update()
-    {
-        if (Input.GetKeyUp(KeyCode.R))
-        {
-            seed = 0;
-            cubes = new int[width, height, width];
-            mesh.Clear();
-            foreach (Transform child in transform)
-            {
-                Destroy(child.gameObject);
-            }
-            GenerateTerrainData();
-            GenerateTerrainMesh();
-        }
-    }
-
     private void GenerateTerrainData()
     {
-        if (seed == 0)
-        {
-            seed = Random.Range(0, 10000);
-        }
         for (int x = 0; x < width; x++)
             for (int z = 0; z < width; z++)
             {
-                int groundHeight = (int)(Mathf.PerlinNoise((x + seed) * noiseScale, (z + seed) * noiseScale) * height / 2 + 10);
+                int groundHeight = Mathf.FloorToInt(Mathf.PerlinNoise((x + chunkObject.transform.position.x + 0.1f) / width * noiseScale, (z + chunkObject.transform.position.z + 0.1f) / width * noiseScale) * height / 2 + 10);
                 for (int y = 0; y <= groundHeight; y++)
                     cubes[x, y, z] = 1;
             }
     }
-
 
     private void GenerateTerrainMesh()
     {
@@ -129,12 +117,15 @@ public class TerrainGenerator : MonoBehaviour
                             });
                     }
 
-        mesh.vertices = vertices.ToArray();
-        mesh.triangles = triangles.ToArray();
-        mesh.Optimize();
+        Mesh mesh = new()
+        {
+            vertices = vertices.ToArray(),
+            triangles = triangles.ToArray()
+        };
+        // mesh.Optimize();
         mesh.RecalculateNormals();
-        GetComponent<MeshFilter>().mesh = mesh;
-        GetComponent<MeshCollider>().sharedMesh = mesh;
+        meshFilter.mesh = mesh;
+        meshCollider.sharedMesh = mesh;
     }
 }
 
