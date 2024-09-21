@@ -19,6 +19,7 @@ public class Chunk
             name = "Chunk (" + x + " , " + z + " )"
         };
         chunkObject.transform.position = new(x * WorldData.ChunkWidth, 0f, z * WorldData.ChunkWidth);
+        chunkObject.transform.SetParent(world.transform);
 
         meshFilter = chunkObject.AddComponent<MeshFilter>();
         meshCollider = chunkObject.AddComponent<MeshCollider>();
