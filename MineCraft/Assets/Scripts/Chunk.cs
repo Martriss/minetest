@@ -14,13 +14,17 @@ public class Chunk
     public Chunk(int x, int z, World world)
     {
         this.world = world;
-        chunkObject = new();
+        chunkObject = new()
+        {
+            name = "Chunk (" + x + " , " + z + " )"
+        };
+        chunkObject.transform.position = new(x * WorldData.ChunkWidth, 0f, z * WorldData.ChunkWidth);
+
         meshFilter = chunkObject.AddComponent<MeshFilter>();
         meshCollider = chunkObject.AddComponent<MeshCollider>();
         meshRenderer = chunkObject.AddComponent<MeshRenderer>();
         meshRenderer.material = world.material;
 
-        chunkObject.transform.position = new(x * WorldData.ChunkWidth, 0f, z * WorldData.ChunkWidth);
 
         GenerateTerrainData();
         GenerateTerrainMesh();

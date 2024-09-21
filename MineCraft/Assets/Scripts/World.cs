@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class World : MonoBehaviour
 {
+    public Transform player;
     public Material material;
     public void Start()
     {
@@ -10,11 +11,12 @@ public class World : MonoBehaviour
             {
                 new Chunk(x, z, this);
             }
+        player.position = new(WorldData.WorldLengthInCubes / 2, WorldData.ChunkHeight / 2, WorldData.WorldLengthInCubes / 2);
     }
 
     public int GetCubeType(Vector3 position)
     {
-        if (position.x < 0 || position.x > WorldData.WorldLengthInCubes - 1 || position.y < 0 || position.y > WorldData.ChunkHeight - 1 || position.z < 0 || position.z > WorldData.WorldLengthInCubes - 1)
+        if (position.x < 0 || position.x > WorldData.WorldLengthInCubes - 1 || position.z < 0 || position.z > WorldData.WorldLengthInCubes - 1)
             return 0;
         int groundHeight = Mathf.FloorToInt(Mathf.PerlinNoise((position.x + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale, (position.z + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale) * WorldData.ChunkHeight / 2 + 10);
         if (Mathf.FloorToInt(position.y) < groundHeight)

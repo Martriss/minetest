@@ -485,6 +485,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 743063e1880f745c1b78fafbe1890877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  player: {fileID: 388513829}
   material: {fileID: 2100000, guid: 70ba8ea0690cd4722918a85e62b9e790, type: 2}
 --- !u!4 &1701597017
 Transform:
