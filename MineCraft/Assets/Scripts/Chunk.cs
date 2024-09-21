@@ -4,24 +4,27 @@ using UnityEngine;
 
 public class Chunk
 {
+    World world;
     GameObject chunkObject;
     MeshFilter meshFilter;
     MeshCollider meshCollider;
     private MeshRenderer meshRenderer;
-    private const int width = 16;
-    private const int height = 64;
-    public float noiseScale = 0.25f;
-    private int[,,] cubes = new int[width, height, width];
+    private int[,,] cubes = new int[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
 
-    public Chunk(int x, int z, Material material)
+    public Chunk(int x, int z, World world)
     {
-        chunkObject = new();
+        this.world = world;
+        chunkObject = new()
+        {
+            name = "Chunk (" + x + " , " + z + " )"
+        };
+        chunkObject.transform.position = new(x * WorldData.ChunkWidth, 0f, z * WorldData.ChunkWidth);
+
         meshFilter = chunkObject.AddComponent<MeshFilter>();
         meshCollider = chunkObject.AddComponent<MeshCollider>();
         meshRenderer = chunkObject.AddComponent<MeshRenderer>();
-        meshRenderer.material = material;
+        meshRenderer.material = world.material;
 
-        chunkObject.transform.position = new(x * width, 0f, z * width);
 
         GenerateTerrainData();
         GenerateTerrainMesh();
@@ -29,13 +32,10 @@ public class Chunk
 
     private void GenerateTerrainData()
     {
-        for (int x = 0; x < width; x++)
-            for (int z = 0; z < width; z++)
-            {
-                int groundHeight = Mathf.FloorToInt(Mathf.PerlinNoise((x + chunkObject.transform.position.x + 0.1f) / width * noiseScale, (z + chunkObject.transform.position.z + 0.1f) / width * noiseScale) * height / 2 + 10);
-                for (int y = 0; y <= groundHeight; y++)
-                    cubes[x, y, z] = 1;
-            }
+        for (int x = 0; x < WorldData.ChunkWidth; x++)
+            for (int z = 0; z < WorldData.ChunkWidth; z++)
+                for (int y = 0; y < WorldData.ChunkHeight; y++)
+                    cubes[x, y, z] = world.GetCubeType(new Vector3(x, y, z) + chunkObject.transform.position);
     }
 
     private void GenerateTerrainMesh()
@@ -43,15 +43,15 @@ public class Chunk
         List<Vector3> vertices = new();
         List<int> triangles = new();
 
-        for (int x = 0; x < width; x++)
-            for (int z = 0; z < width; z++)
-                for (int y = 0; y < height; y++)
+        for (int x = 0; x < WorldData.ChunkWidth; x++)
+            for (int z = 0; z < WorldData.ChunkWidth; z++)
+                for (int y = 0; y < WorldData.ChunkHeight; y++)
                     if (cubes[x, y, z] == 1)
                     {
                         Vector3 pos = new(x, y, z);
                         int faces = 0;
                         // Top face
-                        if (y < height - 1 && cubes[x, y + 1, z] == 0)
+                        if (world.GetCubeType(new Vector3(x, y + 1, z) + chunkObject.transform.position) == 0)
                         {
                             vertices.Add(pos + new Vector3(0, 1, 0));
                             vertices.Add(pos + new Vector3(0, 1, 1));
@@ -60,7 +60,7 @@ public class Chunk
                             faces++;
                         }
                         // Bottom face
-                        if (y > 0 && cubes[x, y - 1, z] == 0)
+                        if (world.GetCubeType(new Vector3(x, y - 1, z) + chunkObject.transform.position) == 0)
                         {
                             vertices.Add(pos + new Vector3(0, 0, 0));
                             vertices.Add(pos + new Vector3(1, 0, 0));
@@ -69,7 +69,7 @@ public class Chunk
                             faces++;
                         }
                         // Front face
-                        if (z > 0 && cubes[x, y, z - 1] == 0)
+                        if (world.GetCubeType(new Vector3(x, y, z - 1) + chunkObject.transform.position) == 0)
                         {
                             vertices.Add(pos + new Vector3(0, 0, 0));
                             vertices.Add(pos + new Vector3(0, 1, 0));
@@ -78,7 +78,7 @@ public class Chunk
                             faces++;
                         }
                         // Back face
-                        if (z < width - 1 && cubes[x, y, z + 1] == 0)
+                        if (world.GetCubeType(new Vector3(x, y, z + 1) + chunkObject.transform.position) == 0)
                         {
                             vertices.Add(pos + new Vector3(1, 0, 1));
                             vertices.Add(pos + new Vector3(1, 1, 1));
@@ -87,7 +87,7 @@ public class Chunk
                             faces++;
                         }
                         // Right face
-                        if (x < width - 1 && cubes[x + 1, y, z] == 0)
+                        if (world.GetCubeType(new Vector3(x + 1, y, z) + chunkObject.transform.position) == 0)
                         {
                             vertices.Add(pos + new Vector3(1, 0, 0));
                             vertices.Add(pos + new Vector3(1, 1, 0));
@@ -96,7 +96,7 @@ public class Chunk
                             faces++;
                         }
                         // Left face
-                        if (x > 0 && cubes[x - 1, y, z] == 0)
+                        if (world.GetCubeType(new Vector3(x - 1, y, z) + chunkObject.transform.position) == 0)
                         {
                             vertices.Add(pos + new Vector3(0, 0, 1));
                             vertices.Add(pos + new Vector3(0, 1, 1));
