@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 
 public class Chunk
@@ -9,7 +8,7 @@ public class Chunk
     MeshFilter meshFilter;
     MeshCollider meshCollider;
     private MeshRenderer meshRenderer;
-    private int[,,] cubes = new int[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
+    private BlockTypes[,,] cubes = new BlockTypes[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
 
     public Chunk(int x, int z, World world)
     {
@@ -47,12 +46,12 @@ public class Chunk
         for (int x = 0; x < WorldData.ChunkWidth; x++)
             for (int z = 0; z < WorldData.ChunkWidth; z++)
                 for (int y = 0; y < WorldData.ChunkHeight; y++)
-                    if (cubes[x, y, z] == 1)
+                    if (cubes[x, y, z] != BlockTypes.Air)
                     {
                         Vector3 pos = new(x, y, z);
                         int faces = 0;
                         // Top face
-                        if (world.GetCubeType(new Vector3(x, y + 1, z) + chunkObject.transform.position) == 0)
+                        if (world.GetCubeType(new Vector3(x, y + 1, z) + chunkObject.transform.position) == BlockTypes.Air)
                         {
                             vertices.Add(pos + new Vector3(0, 1, 0));
                             vertices.Add(pos + new Vector3(0, 1, 1));
@@ -61,7 +60,7 @@ public class Chunk
                             faces++;
                         }
                         // Bottom face
-                        if (world.GetCubeType(new Vector3(x, y - 1, z) + chunkObject.transform.position) == 0)
+                        if (world.GetCubeType(new Vector3(x, y - 1, z) + chunkObject.transform.position) == BlockTypes.Air)
                         {
                             vertices.Add(pos + new Vector3(0, 0, 0));
                             vertices.Add(pos + new Vector3(1, 0, 0));
@@ -70,7 +69,7 @@ public class Chunk
                             faces++;
                         }
                         // Front face
-                        if (world.GetCubeType(new Vector3(x, y, z - 1) + chunkObject.transform.position) == 0)
+                        if (world.GetCubeType(new Vector3(x, y, z - 1) + chunkObject.transform.position) == BlockTypes.Air)
                         {
                             vertices.Add(pos + new Vector3(0, 0, 0));
                             vertices.Add(pos + new Vector3(0, 1, 0));
@@ -79,7 +78,7 @@ public class Chunk
                             faces++;
                         }
                         // Back face
-                        if (world.GetCubeType(new Vector3(x, y, z + 1) + chunkObject.transform.position) == 0)
+                        if (world.GetCubeType(new Vector3(x, y, z + 1) + chunkObject.transform.position) == BlockTypes.Air)
                         {
                             vertices.Add(pos + new Vector3(1, 0, 1));
                             vertices.Add(pos + new Vector3(1, 1, 1));
@@ -88,7 +87,7 @@ public class Chunk
                             faces++;
                         }
                         // Right face
-                        if (world.GetCubeType(new Vector3(x + 1, y, z) + chunkObject.transform.position) == 0)
+                        if (world.GetCubeType(new Vector3(x + 1, y, z) + chunkObject.transform.position) == BlockTypes.Air)
                         {
                             vertices.Add(pos + new Vector3(1, 0, 0));
                             vertices.Add(pos + new Vector3(1, 1, 0));
@@ -97,7 +96,7 @@ public class Chunk
                             faces++;
                         }
                         // Left face
-                        if (world.GetCubeType(new Vector3(x - 1, y, z) + chunkObject.transform.position) == 0)
+                        if (world.GetCubeType(new Vector3(x - 1, y, z) + chunkObject.transform.position) == BlockTypes.Air)
                         {
                             vertices.Add(pos + new Vector3(0, 0, 1));
                             vertices.Add(pos + new Vector3(0, 1, 1));

@@ -488,6 +488,11 @@ MonoBehaviour:
   player: {fileID: 388513829}
   material: {fileID: 2100000, guid: 70ba8ea0690cd4722918a85e62b9e790, type: 2}
   seed: 0
+  blockTypes:
+  - name: Air
+    isSolid: 0
+  - name: Ground
+    isSolid: 1
 --- !u!4 &1701597017
 Transform:
   m_ObjectHideFlags: 0
