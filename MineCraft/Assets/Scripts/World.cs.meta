@@ -5,7 +5,7 @@ MonoImporter:
   serializedVersion: 2
   defaultReferences:
   - player: {instanceID: 0}
-  - material: {instanceID: 0}
+  - material: {fileID: 2100000, guid: ed49d184d26a34641a30cc824aecaa17, type: 2}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

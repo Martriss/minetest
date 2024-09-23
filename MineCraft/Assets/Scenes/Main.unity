@@ -486,7 +486,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 388513829}
-  material: {fileID: 2100000, guid: 70ba8ea0690cd4722918a85e62b9e790, type: 2}
+  material: {fileID: 2100000, guid: ed49d184d26a34641a30cc824aecaa17, type: 2}
   seed: 0
   blockTypes:
   - name: Air

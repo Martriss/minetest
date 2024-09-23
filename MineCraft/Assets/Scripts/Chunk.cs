@@ -3,12 +3,17 @@ using UnityEngine;
 
 public class Chunk
 {
-    World world;
-    GameObject chunkObject;
-    MeshFilter meshFilter;
-    MeshCollider meshCollider;
-    private MeshRenderer meshRenderer;
-    private BlockTypes[,,] cubes = new BlockTypes[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
+    private readonly World world;
+    private readonly GameObject chunkObject;
+    private readonly MeshFilter meshFilter;
+    private readonly MeshCollider meshCollider;
+    private readonly MeshRenderer meshRenderer;
+    private readonly List<Vector3> vertices = new();
+    private readonly List<int> triangles = new();
+    private readonly List<Vector2> uvs = new();
+    private int vertexIndex = 0;
+
+    private readonly BlockTypes[,,] cubes = new BlockTypes[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
 
     public Chunk(int x, int z, World world)
     {
@@ -27,7 +32,8 @@ public class Chunk
 
 
         GenerateTerrainData();
-        GenerateTerrainMesh();
+        GenerateMeshData();
+        CreateMesh();
     }
 
     private void GenerateTerrainData()
@@ -38,120 +44,83 @@ public class Chunk
                     cubes[x, y, z] = world.GetCubeType(new Vector3(x, y, z) + chunkObject.transform.position);
     }
 
-    private void GenerateTerrainMesh()
+    private void GenerateMeshData()
     {
-        List<Vector3> vertices = new();
-        List<int> triangles = new();
-        List<Vector2> uvs = new();
-
         for (int x = 0; x < WorldData.ChunkWidth; x++)
             for (int z = 0; z < WorldData.ChunkWidth; z++)
                 for (int y = 0; y < WorldData.ChunkHeight; y++)
                     if (cubes[x, y, z] != BlockTypes.Air)
-                    {
-                        Vector3 pos = new(x, y, z);
-                        int faces = 0;
-                        // Top face
-                        if (world.GetCubeType(new Vector3(x, y + 1, z) + chunkObject.transform.position) == BlockTypes.Air)
-                        {
-                            vertices.Add(pos + new Vector3(0, 1, 0));
-                            vertices.Add(pos + new Vector3(0, 1, 1));
-                            vertices.Add(pos + new Vector3(1, 1, 1));
-                            vertices.Add(pos + new Vector3(1, 1, 0));
-                            faces++;
-                            uvs.Add(new(0.0f, 0.0f));
-                            uvs.Add(new(0.0f, 1.0f));
-                            uvs.Add(new(1.0f, 0.0f));
-                            uvs.Add(new(1.0f, 1.0f));
-                        }
-                        // Bottom face
-                        if (world.GetCubeType(new Vector3(x, y - 1, z) + chunkObject.transform.position) == BlockTypes.Air)
-                        {
-                            vertices.Add(pos + new Vector3(0, 0, 0));
-                            vertices.Add(pos + new Vector3(1, 0, 0));
-                            vertices.Add(pos + new Vector3(1, 0, 1));
-                            vertices.Add(pos + new Vector3(0, 0, 1));
-                            faces++;
-                            uvs.Add(new(0.0f, 0.0f));
-                            uvs.Add(new(0.0f, 1.0f));
-                            uvs.Add(new(1.0f, 0.0f));
-                            uvs.Add(new(1.0f, 1.0f));
-                        }
-                        // Front face
-                        if (world.GetCubeType(new Vector3(x, y, z - 1) + chunkObject.transform.position) == BlockTypes.Air)
-                        {
-                            vertices.Add(pos + new Vector3(0, 0, 0));
-                            vertices.Add(pos + new Vector3(0, 1, 0));
-                            vertices.Add(pos + new Vector3(1, 1, 0));
-                            vertices.Add(pos + new Vector3(1, 0, 0));
-                            faces++;
-                            uvs.Add(new(0.0f, 0.0f));
-                            uvs.Add(new(0.0f, 1.0f));
-                            uvs.Add(new(1.0f, 0.0f));
-                            uvs.Add(new(1.0f, 1.0f));
-                        }
-                        // Back face
-                        if (world.GetCubeType(new Vector3(x, y, z + 1) + chunkObject.transform.position) == BlockTypes.Air)
-                        {
-                            vertices.Add(pos + new Vector3(1, 0, 1));
-                            vertices.Add(pos + new Vector3(1, 1, 1));
-                            vertices.Add(pos + new Vector3(0, 1, 1));
-                            vertices.Add(pos + new Vector3(0, 0, 1));
-                            faces++;
-                            uvs.Add(new(0.0f, 0.0f));
-                            uvs.Add(new(0.0f, 1.0f));
-                            uvs.Add(new(1.0f, 0.0f));
-                            uvs.Add(new(1.0f, 1.0f));
-                        }
-                        // Right face
-                        if (world.GetCubeType(new Vector3(x + 1, y, z) + chunkObject.transform.position) == BlockTypes.Air)
-                        {
-                            vertices.Add(pos + new Vector3(1, 0, 0));
-                            vertices.Add(pos + new Vector3(1, 1, 0));
-                            vertices.Add(pos + new Vector3(1, 1, 1));
-                            vertices.Add(pos + new Vector3(1, 0, 1));
-                            faces++;
-                            uvs.Add(new(0.0f, 0.0f));
-                            uvs.Add(new(0.0f, 1.0f));
-                            uvs.Add(new(1.0f, 0.0f));
-                            uvs.Add(new(1.0f, 1.0f));
-                        }
-                        // Left face
-                        if (world.GetCubeType(new Vector3(x - 1, y, z) + chunkObject.transform.position) == BlockTypes.Air)
-                        {
-                            vertices.Add(pos + new Vector3(0, 0, 1));
-                            vertices.Add(pos + new Vector3(0, 1, 1));
-                            vertices.Add(pos + new Vector3(0, 1, 0));
-                            vertices.Add(pos + new Vector3(0, 0, 0));
-                            faces++;
-                            uvs.Add(new(0.0f, 0.0f));
-                            uvs.Add(new(0.0f, 1.0f));
-                            uvs.Add(new(1.0f, 0.0f));
-                            uvs.Add(new(1.0f, 1.0f));
-                        }
+                        AddVoxelToMeshData(new(x, y, z));
+    }
 
-                        int baseIndex = vertices.Count - 4 * faces;
-                        for (int i = 0; i < faces; i++)
-                            triangles.AddRange(new int[] {
-                                baseIndex + (i * 4),       // bottom left
-                                baseIndex + (i * 4) + 1,   // bottom right
-                                baseIndex + (i * 4) + 2,   // top right
-                                baseIndex + (i * 4),       // bottom left
-                                baseIndex + (i * 4) + 2,   // top right
-                                baseIndex + (i * 4) + 3    // top left
-                            });
-                    }
+    public Vector3 Position => chunkObject.transform.position;
 
+    private bool IsVoxelInChunk(int x, int y, int z)
+    {
+        return x >= 0 && x <= WorldData.ChunkWidth - 1 && y >= 0 && y <= WorldData.ChunkHeight - 1 && z >= 0 && z <= WorldData.ChunkWidth - 1;
+    }
+
+    private bool CheckVoxel(Vector3 pos)
+    {
+        int x = Mathf.FloorToInt(pos.x);
+        int y = Mathf.FloorToInt(pos.y);
+        int z = Mathf.FloorToInt(pos.z);
+
+        return !IsVoxelInChunk(x, y, z)
+            ? world.blockTypes[(int)world.GetCubeType(pos + Position)].isSolid
+            : world.blockTypes[(int)cubes[x, y, z]].isSolid;
+    }
+    private void AddVoxelToMeshData(Vector3 position)
+    {
+        for (int p = 0; p < 6; p++)
+            if (!CheckVoxel(position + WorldData.faceChecks[p]))
+            {
+                vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 0]]);
+                vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 1]]);
+                vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 2]]);
+                vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 3]]);
+
+                AddTexture(0);
+
+                triangles.Add(vertexIndex);
+                triangles.Add(vertexIndex + 1);
+                triangles.Add(vertexIndex + 2);
+                triangles.Add(vertexIndex + 2);
+                triangles.Add(vertexIndex + 1);
+                triangles.Add(vertexIndex + 3);
+                vertexIndex += 4;
+            }
+    }
+
+    private void CreateMesh()
+    {
         Mesh mesh = new()
         {
             vertices = vertices.ToArray(),
             triangles = triangles.ToArray(),
-            uv = uvs.ToArray()
+            uv = uvs.ToArray(),
         };
-        // mesh.Optimize();
+        mesh.Optimize();
         mesh.RecalculateNormals();
         meshFilter.mesh = mesh;
         meshCollider.sharedMesh = mesh;
+    }
+
+    private void AddTexture(int textureID)
+    {
+        float y = textureID / WorldData.TextureAtlasSizeInBlocks;
+        float x = textureID - (y * WorldData.TextureAtlasSizeInBlocks);
+
+        x *= WorldData.NormalizedBlockTextureSize;
+        y *= WorldData.NormalizedBlockTextureSize;
+
+        y = 1f - y - WorldData.NormalizedBlockTextureSize;
+
+        uvs.Add(new Vector2(x, y));
+        uvs.Add(new Vector2(x, y + WorldData.NormalizedBlockTextureSize));
+        uvs.Add(new Vector2(x + WorldData.NormalizedBlockTextureSize, y));
+        uvs.Add(new Vector2(x + WorldData.NormalizedBlockTextureSize, y + WorldData.NormalizedBlockTextureSize));
+
     }
 }
 

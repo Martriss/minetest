@@ -32,7 +32,7 @@ public class World : MonoBehaviour
         for (int x = 0; x < WorldData.WorldLengthInChunks; x++)
             for (int z = 0; z < WorldData.WorldLengthInChunks; z++)
             {
-                new Chunk(x, z, this);
+                _ = new Chunk(x, z, this);
             }
 
         player.position = new(WorldData.WorldLengthInCubes / 2, WorldData.ChunkHeight / 2, WorldData.WorldLengthInCubes / 2);
@@ -43,11 +43,7 @@ public class World : MonoBehaviour
         if (position.x < 0 || position.x > WorldData.WorldLengthInCubes - 1 || position.z < 0 || position.z > WorldData.WorldLengthInCubes - 1)
             return BlockTypes.Air;
         int groundHeight = Mathf.FloorToInt(Mathf.PerlinNoise((position.x + internalSeed + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale, (position.z + internalSeed + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale) * WorldData.ChunkHeight / 2 + 10);
-        if (Mathf.FloorToInt(position.y) < groundHeight)
-        {
-            return BlockTypes.Ground;
-        }
-        return BlockTypes.Air;
+        return Mathf.FloorToInt(position.y) < groundHeight ? BlockTypes.Ground : BlockTypes.Air;
     }
 }
 
@@ -59,8 +55,8 @@ public class BlockType
     public bool isSolid;
 }
 
-public enum BlockTypes
+public enum BlockTypes : byte
 {
-    Air,
-    Ground
+    Air = 0,
+    Ground = 1
 }
