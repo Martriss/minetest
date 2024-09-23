@@ -42,6 +42,7 @@ public class Chunk
     {
         List<Vector3> vertices = new();
         List<int> triangles = new();
+        List<Vector2> uvs = new();
 
         for (int x = 0; x < WorldData.ChunkWidth; x++)
             for (int z = 0; z < WorldData.ChunkWidth; z++)
@@ -58,6 +59,10 @@ public class Chunk
                             vertices.Add(pos + new Vector3(1, 1, 1));
                             vertices.Add(pos + new Vector3(1, 1, 0));
                             faces++;
+                            uvs.Add(new(0.0f, 0.0f));
+                            uvs.Add(new(0.0f, 1.0f));
+                            uvs.Add(new(1.0f, 0.0f));
+                            uvs.Add(new(1.0f, 1.0f));
                         }
                         // Bottom face
                         if (world.GetCubeType(new Vector3(x, y - 1, z) + chunkObject.transform.position) == BlockTypes.Air)
@@ -67,6 +72,10 @@ public class Chunk
                             vertices.Add(pos + new Vector3(1, 0, 1));
                             vertices.Add(pos + new Vector3(0, 0, 1));
                             faces++;
+                            uvs.Add(new(0.0f, 0.0f));
+                            uvs.Add(new(0.0f, 1.0f));
+                            uvs.Add(new(1.0f, 0.0f));
+                            uvs.Add(new(1.0f, 1.0f));
                         }
                         // Front face
                         if (world.GetCubeType(new Vector3(x, y, z - 1) + chunkObject.transform.position) == BlockTypes.Air)
@@ -76,6 +85,10 @@ public class Chunk
                             vertices.Add(pos + new Vector3(1, 1, 0));
                             vertices.Add(pos + new Vector3(1, 0, 0));
                             faces++;
+                            uvs.Add(new(0.0f, 0.0f));
+                            uvs.Add(new(0.0f, 1.0f));
+                            uvs.Add(new(1.0f, 0.0f));
+                            uvs.Add(new(1.0f, 1.0f));
                         }
                         // Back face
                         if (world.GetCubeType(new Vector3(x, y, z + 1) + chunkObject.transform.position) == BlockTypes.Air)
@@ -85,6 +98,10 @@ public class Chunk
                             vertices.Add(pos + new Vector3(0, 1, 1));
                             vertices.Add(pos + new Vector3(0, 0, 1));
                             faces++;
+                            uvs.Add(new(0.0f, 0.0f));
+                            uvs.Add(new(0.0f, 1.0f));
+                            uvs.Add(new(1.0f, 0.0f));
+                            uvs.Add(new(1.0f, 1.0f));
                         }
                         // Right face
                         if (world.GetCubeType(new Vector3(x + 1, y, z) + chunkObject.transform.position) == BlockTypes.Air)
@@ -94,6 +111,10 @@ public class Chunk
                             vertices.Add(pos + new Vector3(1, 1, 1));
                             vertices.Add(pos + new Vector3(1, 0, 1));
                             faces++;
+                            uvs.Add(new(0.0f, 0.0f));
+                            uvs.Add(new(0.0f, 1.0f));
+                            uvs.Add(new(1.0f, 0.0f));
+                            uvs.Add(new(1.0f, 1.0f));
                         }
                         // Left face
                         if (world.GetCubeType(new Vector3(x - 1, y, z) + chunkObject.transform.position) == BlockTypes.Air)
@@ -103,6 +124,10 @@ public class Chunk
                             vertices.Add(pos + new Vector3(0, 1, 0));
                             vertices.Add(pos + new Vector3(0, 0, 0));
                             faces++;
+                            uvs.Add(new(0.0f, 0.0f));
+                            uvs.Add(new(0.0f, 1.0f));
+                            uvs.Add(new(1.0f, 0.0f));
+                            uvs.Add(new(1.0f, 1.0f));
                         }
 
                         int baseIndex = vertices.Count - 4 * faces;
@@ -120,7 +145,8 @@ public class Chunk
         Mesh mesh = new()
         {
             vertices = vertices.ToArray(),
-            triangles = triangles.ToArray()
+            triangles = triangles.ToArray(),
+            uv = uvs.ToArray()
         };
         // mesh.Optimize();
         mesh.RecalculateNormals();
