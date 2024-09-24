@@ -40,10 +40,21 @@ public class World : MonoBehaviour
 
     public BlockTypes GetCubeType(Vector3 position)
     {
+        int yPos = Mathf.FloorToInt(position.y);
+        // Outside of world
         if (position.x < 0 || position.x > WorldData.WorldLengthInCubes - 1 || position.z < 0 || position.z > WorldData.WorldLengthInCubes - 1)
             return BlockTypes.Air;
+
         int groundHeight = Mathf.FloorToInt(Mathf.PerlinNoise((position.x + internalSeed + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale, (position.z + internalSeed + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale) * WorldData.ChunkHeight / 2 + 10);
-        return Mathf.FloorToInt(position.y) < groundHeight ? BlockTypes.Ground : BlockTypes.Air;
+
+        if (yPos == groundHeight)
+            return BlockTypes.Grass;
+        else if (yPos < groundHeight && yPos > groundHeight - 4)
+            return BlockTypes.Dirt;
+        else if (yPos > groundHeight)
+            return BlockTypes.Air;
+        else
+            return BlockTypes.Stone;
     }
 }
 
@@ -53,10 +64,42 @@ public class BlockType
 {
     public string name;
     public bool isSolid;
+
+    [Header("Face Texture")]
+    public int backFaceTexture;
+    public int frontFaceTexture;
+    public int topFaceTexture;
+    public int bottomFaceTexture;
+    public int leftFaceTexture;
+    public int rightFaceTexture;
+
+    public int GetTextureID(int faceIndex)
+    {
+        switch (faceIndex)
+        {
+            case 0:
+                return backFaceTexture;
+            case 1:
+                return frontFaceTexture;
+            case 2:
+                return topFaceTexture;
+            case 3:
+                return bottomFaceTexture;
+            case 4:
+                return leftFaceTexture;
+            case 5:
+                return rightFaceTexture;
+            default:
+                Debug.Log("Invalid face index");
+                return 0;
+        }
+    }
 }
 
 public enum BlockTypes : byte
 {
     Air = 0,
-    Ground = 1
+    Stone = 1,
+    Dirt = 2,
+    Grass = 3,
 }

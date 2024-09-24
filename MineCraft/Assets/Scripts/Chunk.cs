@@ -75,12 +75,14 @@ public class Chunk
         for (int p = 0; p < 6; p++)
             if (!CheckVoxel(position + WorldData.faceChecks[p]))
             {
+                byte blockID = (byte)cubes[(int)position.x, (int)position.y, (int)position.z];
+
                 vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 0]]);
                 vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 1]]);
                 vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 2]]);
                 vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 3]]);
 
-                AddTexture(0);
+                AddTexture(world.blockTypes[blockID].GetTextureID(p));
 
                 triangles.Add(vertexIndex);
                 triangles.Add(vertexIndex + 1);
