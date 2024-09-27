@@ -197,13 +197,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a639f184be7a3334fb4309093d57d958, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 0
-  groundDrag: 0
+  walkingSpeed: 7
+  sprintSpeed: 10
+  crouchSpeed: 3.5
+  croucheYscale: 0.5
+  groundDrag: 5
+  jumpForce: 6
+  jumpCooldown: 0.25
+  airMultiplier: 0.4
+  jumpKey: 32
+  crouchKey: 9
+  sprintKey: 304
+  sprintMultiplier: 5
   playerHeight: 2
   whatIsGround:
     serializedVersion: 2
     m_Bits: 64
   orientation: {fileID: 854389362}
+  state: 0
 --- !u!1 &672667795
 GameObject:
   m_ObjectHideFlags: 0
@@ -435,9 +446,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 743063e1880f745c1b78fafbe1890877, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player: {fileID: 0}
+  player: {fileID: 1780335}
   material: {fileID: 2100000, guid: 70ba8ea0690cd4722918a85e62b9e790, type: 2}
-  layer: 6
 --- !u!4 &1701597017
 Transform:
   m_ObjectHideFlags: 0
