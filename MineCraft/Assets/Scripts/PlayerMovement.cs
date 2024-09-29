@@ -159,8 +159,6 @@ public class PlayerMovement : MonoBehaviour
         {
             // on ground
 
-            Debug.Log(isGroundAhead);
-
             if (state == MovementState.crouching && !isGroundAhead)
             {
                 moveDirection = Vector3.zero;
