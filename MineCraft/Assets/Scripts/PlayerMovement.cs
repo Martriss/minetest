@@ -70,6 +70,7 @@ public class PlayerMovement : MonoBehaviour
     {
         //ground check
         grounded = Physics.Raycast(transform.position, Vector3.down, playerHeight * 0.5f + 0.2f, whatIsGround);
+
         MyInput();
         SpeedControl();
         StateHandler();
@@ -148,12 +149,26 @@ public class PlayerMovement : MonoBehaviour
         // calculate movement direction
         moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
 
+        // Calculer la position du Raycast légèrement en avant dans la direction du mouvement du joueur
+        Vector3 raycastOrigin = transform.position + moveDirection.normalized * 0.5f;
+
+        //lancer un Raycast devant et sous le joueur pour détecter le vide
+        bool isGroundAhead = Physics.Raycast(raycastOrigin, Vector3.down, playerHeight * 0.5f + 0.2f, whatIsGround);
 
         if (grounded)
         {
             // on ground
 
-            rb.AddForce(10f * moveSpeed * moveDirection.normalized, ForceMode.Force);
+            Debug.Log(isGroundAhead);
+
+            if (state == MovementState.crouching && !isGroundAhead)
+            {
+                moveDirection = Vector3.zero;
+            }
+            else
+            {
+                rb.AddForce(10f * moveSpeed * moveDirection.normalized, ForceMode.Force);
+            }
 
         }
         else if (!grounded)
@@ -163,7 +178,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
     }
-
+    
     private void SpeedControl()
     {
         Vector3 flatVel = new Vector3(rb.velocity.x, 0f, rb.velocity.z);
