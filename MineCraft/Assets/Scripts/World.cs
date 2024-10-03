@@ -32,7 +32,7 @@ public class World : MonoBehaviour
         for (int x = 0; x < WorldData.WorldLengthInChunks; x++)
             for (int z = 0; z < WorldData.WorldLengthInChunks; z++)
             {
-                _ = new Chunk(x, z, this);
+                _ = new Chunk(x, z, this, 6);
             }
 
         player.position = new(WorldData.WorldLengthInCubes / 2, WorldData.ChunkHeight / 2, WorldData.WorldLengthInCubes / 2);
