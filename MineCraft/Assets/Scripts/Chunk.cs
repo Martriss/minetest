@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Chunk
@@ -15,7 +17,7 @@ public class Chunk
 
     private readonly BlockTypes[,,] cubes = new BlockTypes[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
 
-    public Chunk(int x, int z, World world)
+    public Chunk(int x, int z, World world, int layer)
     {
         this.world = world;
         chunkObject = new()
@@ -30,6 +32,8 @@ public class Chunk
         meshRenderer = chunkObject.AddComponent<MeshRenderer>();
         meshRenderer.material = world.material;
 
+        //make chunk herite the same world layer
+        chunkObject.layer = layer;
 
         GenerateTerrainData();
         GenerateMeshData();

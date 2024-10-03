@@ -36,6 +36,7 @@ public class World : MonoBehaviour
             }
 
         player.position = new(WorldData.WorldLengthInCubes / 2, WorldData.ChunkHeight / 2, WorldData.WorldLengthInCubes / 2);
+
     }
 
     public BlockTypes GetCubeType(Vector3 position)
