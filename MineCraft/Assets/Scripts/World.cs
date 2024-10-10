@@ -65,6 +65,7 @@ public class BlockType
 {
     public string name;
     public bool isSolid;
+    public Sprite icon; //Icon for hotbar
 
     [Header("Face Texture")]
     public int backFaceTexture;
@@ -103,4 +104,9 @@ public enum BlockTypes : byte
     Stone = 1,
     Dirt = 2,
     Grass = 3,
+    Bedrock = 4,
+    Sand = 5,
+    Brick = 6,
+    Planks = 7,
+    Wood = 8
 }
