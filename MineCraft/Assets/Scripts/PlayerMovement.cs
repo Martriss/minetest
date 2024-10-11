@@ -5,7 +5,6 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    public byte selectedBlockIndex = 1;
     [Header("Movement")]
     private float moveSpeed;
 

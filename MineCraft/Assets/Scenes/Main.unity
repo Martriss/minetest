@@ -198,7 +198,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a639f184be7a3334fb4309093d57d958, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  selectedBlockIndex: 1
   walkingSpeed: 7
   sprintSpeed: 10
   crouchSpeed: 3.5
@@ -986,6 +985,7 @@ RectTransform:
   - {fileID: 2087501624}
   - {fileID: 606208108}
   - {fileID: 439050548}
+  - {fileID: 1770306897}
   m_Father: {fileID: 1666213657}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
@@ -1064,6 +1064,7 @@ MonoBehaviour:
     icon: {fileID: 1032811342}
   - itemID: 9
     icon: {fileID: 17559878}
+  selectedItemImage: {fileID: 1770306898}
 --- !u!1 &804823087
 GameObject:
   m_ObjectHideFlags: 0
@@ -1558,7 +1559,7 @@ GameObject:
   - component: {fileID: 1467397333}
   - component: {fileID: 1467397332}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Crosshair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1760,6 +1761,7 @@ MonoBehaviour:
   - name: Air
     isSolid: 0
     icon: {fileID: 0}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 0
     frontFaceTexture: 0
     topFaceTexture: 0
@@ -1769,6 +1771,7 @@ MonoBehaviour:
   - name: Stone
     isSolid: 1
     icon: {fileID: 21300000, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 0
     frontFaceTexture: 0
     topFaceTexture: 0
@@ -1778,6 +1781,7 @@ MonoBehaviour:
   - name: Dirt
     isSolid: 1
     icon: {fileID: 21300004, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 1
     frontFaceTexture: 1
     topFaceTexture: 1
@@ -1787,6 +1791,7 @@ MonoBehaviour:
   - name: Grass
     isSolid: 1
     icon: {fileID: 21300002, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 2
     frontFaceTexture: 2
     topFaceTexture: 7
@@ -1796,6 +1801,7 @@ MonoBehaviour:
   - name: Sand
     isSolid: 1
     icon: {fileID: 21300012, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 11
     frontFaceTexture: 11
     topFaceTexture: 11
@@ -1805,6 +1811,7 @@ MonoBehaviour:
   - name: Bedrock
     isSolid: 1
     icon: {fileID: 21300010, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 10
     frontFaceTexture: 10
     topFaceTexture: 10
@@ -1814,6 +1821,7 @@ MonoBehaviour:
   - name: Brick
     isSolid: 1
     icon: {fileID: 21300008, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 13
     frontFaceTexture: 13
     topFaceTexture: 13
@@ -1823,6 +1831,7 @@ MonoBehaviour:
   - name: Wood
     isSolid: 1
     icon: {fileID: 21300006, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 6
     frontFaceTexture: 6
     topFaceTexture: 6
@@ -1832,6 +1841,7 @@ MonoBehaviour:
   - name: Planks
     isSolid: 1
     icon: {fileID: 21300014, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
     backFaceTexture: 4
     frontFaceTexture: 4
     topFaceTexture: 4
@@ -1976,6 +1986,81 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!1 &1770306896
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1770306897}
+  - component: {fileID: 1770306899}
+  - component: {fileID: 1770306898}
+  m_Layer: 5
+  m_Name: selctedItem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1770306897
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770306896}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 785081282}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 152, y: 52}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1770306898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770306896}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1770306899
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770306896}
+  m_CullTransparentMesh: 1
 --- !u!114 &1841055524 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2674841606654431837, guid: 3589e9ee93bdd0743bdf4b2bb2568e2f, type: 3}

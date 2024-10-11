@@ -65,7 +65,8 @@ public class BlockType
 {
     public string name;
     public bool isSolid;
-    public Sprite icon; //Icon for hotbar
+    public Sprite icon; 
+    public GameObject blockPrefab;
 
     [Header("Face Texture")]
     public int backFaceTexture;
@@ -79,24 +80,19 @@ public class BlockType
     {
         switch (faceIndex)
         {
-            case 0:
-                return backFaceTexture;
-            case 1:
-                return frontFaceTexture;
-            case 2:
-                return topFaceTexture;
-            case 3:
-                return bottomFaceTexture;
-            case 4:
-                return leftFaceTexture;
-            case 5:
-                return rightFaceTexture;
+            case 0: return backFaceTexture;
+            case 1: return frontFaceTexture;
+            case 2: return topFaceTexture;
+            case 3: return bottomFaceTexture;
+            case 4: return leftFaceTexture;
+            case 5: return rightFaceTexture;
             default:
                 Debug.Log("Invalid face index");
                 return 0;
         }
     }
 }
+
 
 public enum BlockTypes : byte
 {
