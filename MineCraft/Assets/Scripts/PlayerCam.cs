@@ -64,7 +64,7 @@ public class PlayerCam : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance))
         {
             Vector3Int pos = Vector3Int.FloorToInt(hit.point - hit.normal * 0.5f);
-            if (world.GetCubeType(pos) != BlockTypes.Air)
+            if (world.CheckForVoxel(pos))
             {
                 highlightCube.position = new Vector3(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
 
