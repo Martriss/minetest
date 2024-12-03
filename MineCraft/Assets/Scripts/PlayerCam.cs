@@ -12,6 +12,11 @@ public class PlayerCam : MonoBehaviour
     float xRotation;
     float yRotation;
 
+    public Transform highlightCube;
+    public float checkIncrement = 0.05f;
+    public float maxRayDistance = 5f;
+    public World world;
+
     void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
@@ -31,5 +36,28 @@ public class PlayerCam : MonoBehaviour
         //rotate cam and orientation
         transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
         orientation.rotation = Quaternion.Euler(0, yRotation, 0);
+
+        PlaceCursorBlocks();
+    }
+
+    private void PlaceCursorBlocks()
+    {
+
+        Ray ray = new(transform.position, transform.forward);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance))
+        {
+            Vector3Int pos = Vector3Int.FloorToInt(hit.point - hit.normal * 0.5f);
+            if (world.GetCubeType(pos) != BlockTypes.Air)
+            {
+                highlightCube.position = new Vector3(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
+
+                highlightCube.gameObject.SetActive(true);
+
+                return;
+            }
+        }
+
+        highlightCube.gameObject.SetActive(false);
     }
 }
