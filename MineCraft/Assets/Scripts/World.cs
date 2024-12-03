@@ -45,17 +45,30 @@ public class World : MonoBehaviour
         // Outside of world
         if (position.x < 0 || position.x > WorldData.WorldLengthInCubes - 1 || position.z < 0 || position.z > WorldData.WorldLengthInCubes - 1)
             return BlockTypes.Air;
+        // Bedrock level
+        if (yPos == 0)
+            return BlockTypes.Bedrock;
 
-        int groundHeight = Mathf.FloorToInt(Mathf.PerlinNoise((position.x + internalSeed + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale, (position.z + internalSeed + 0.1f) / WorldData.ChunkWidth * WorldData.NoiseScale) * WorldData.ChunkHeight / 2 + 10);
-
+        // Base pass
+        int groundHeight = Mathf.FloorToInt(WorldData.ChunkHeight / 2 * Noise.Get2DPerlin(new Vector2(position.x, position.z), 0, WorldData.NoiseScale)) + WorldData.GroundHeight;
+        BlockTypes type = BlockTypes.Air;
         if (yPos == groundHeight)
-            return BlockTypes.Grass;
+            type = BlockTypes.Grass;
         else if (yPos < groundHeight && yPos > groundHeight - 4)
-            return BlockTypes.Dirt;
+            type = BlockTypes.Dirt;
         else if (yPos > groundHeight)
-            return BlockTypes.Air;
+            type = BlockTypes.Air;
         else
-            return BlockTypes.Stone;
+            type = BlockTypes.Stone;
+
+        // Cave pass
+        if (type == BlockTypes.Stone)
+        {
+            if (Noise.Get3DPerlin(position, 0, 0.1f, 0.5f))
+                type = BlockTypes.Air;
+        }
+
+        return type;
     }
 }
 
@@ -65,7 +78,7 @@ public class BlockType
 {
     public string name;
     public bool isSolid;
-    public Sprite icon; 
+    public Sprite icon;
     public GameObject blockPrefab;
 
     [Header("Face Texture")]
