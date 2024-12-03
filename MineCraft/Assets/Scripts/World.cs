@@ -8,6 +8,7 @@ public class World : MonoBehaviour
     public int seed;
     public List<BlockType> blockTypes;
     private int internalSeed;
+    Chunk[,] chunks = new Chunk[WorldData.WorldLengthInChunks, WorldData.WorldLengthInChunks];
     public void Start()
     {
         GenerateWorld();
@@ -32,7 +33,7 @@ public class World : MonoBehaviour
         for (int x = 0; x < WorldData.WorldLengthInChunks; x++)
             for (int z = 0; z < WorldData.WorldLengthInChunks; z++)
             {
-                _ = new Chunk(x, z, this, 6);
+                chunks[x, z] = new Chunk(x, z, this, 6);
             }
 
         player.position = new(WorldData.WorldLengthInCubes / 2, WorldData.ChunkHeight / 2, WorldData.WorldLengthInCubes / 2);
@@ -69,6 +70,13 @@ public class World : MonoBehaviour
         }
 
         return type;
+    }
+
+    public Chunk GetChunkFromVector3(Vector3 pos)
+    {
+        int x = Mathf.FloorToInt(pos.x / WorldData.ChunkWidth);
+        int z = Mathf.FloorToInt(pos.z / WorldData.ChunkWidth);
+        return chunks[x, z];
     }
 }
 

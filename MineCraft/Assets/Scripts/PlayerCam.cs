@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class PlayerCam : MonoBehaviour
@@ -13,7 +12,7 @@ public class PlayerCam : MonoBehaviour
     float yRotation;
 
     public Transform highlightCube;
-    public float checkIncrement = 0.05f;
+    private Vector3Int adjacentBlockPosition;
     public float maxRayDistance = 5f;
     public World world;
 
@@ -37,12 +36,28 @@ public class PlayerCam : MonoBehaviour
         transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
         orientation.rotation = Quaternion.Euler(0, yRotation, 0);
 
-        PlaceCursorBlocks();
+        PlaceHilghlightBlock();
+        GetMouseInputs();
     }
 
-    private void PlaceCursorBlocks()
+    public void GetMouseInputs()
     {
+        if (highlightCube.gameObject.activeSelf)
+        {
+            // Destroy block.
+            if (Input.GetMouseButtonDown(0))
+            {
+                world.GetChunkFromVector3(highlightCube.position).EditVoxel(Vector3Int.FloorToInt(highlightCube.position), BlockTypes.Air);
+            }
 
+            // Place block.
+            // if (Input.GetMouseButtonDown(1))
+            //     world.GetChunkFromVector3(adjacentBlockPosition).EditVoxel(adjacentBlockPosition, selectedBlockIndex);
+        }
+    }
+
+    private void PlaceHilghlightBlock()
+    {
         Ray ray = new(transform.position, transform.forward);
 
         if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance))
@@ -53,6 +68,7 @@ public class PlayerCam : MonoBehaviour
                 highlightCube.position = new Vector3(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
 
                 highlightCube.gameObject.SetActive(true);
+                adjacentBlockPosition = Vector3Int.FloorToInt(hit.point + hit.normal * 0.5f);
 
                 return;
             }

@@ -26,14 +26,14 @@ public static class WorldData
         new(0.0f, 1.0f, 1.0f),
     };
 
-    public static readonly Vector3[] faceChecks = new Vector3[6]
+    public static readonly Vector3Int[] faceChecks = new Vector3Int[6]
     {
-        new(0.0f, 0.0f, -1.0f),
-        new(0.0f, 0.0f, 1.0f),
-        new(0.0f, 1.0f, 0.0f),
-        new(0.0f, -1.0f, 0.0f),
-        new(-1.0f, 0.0f, 0.0f),
-        new(1.0f, 0.0f, 0.0f)
+        new(0, 0, -1),
+        new(0, 0, 1),
+        new(0, 1, 0),
+        new(0, -1, 0),
+        new(-1, 0, 0),
+        new(1, 0, 0)
     };
 
     public static readonly int[,] voxelTris = new int[6, 4]

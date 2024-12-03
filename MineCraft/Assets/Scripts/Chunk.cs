@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Chunk
@@ -64,17 +62,18 @@ public class Chunk
         return x >= 0 && x <= WorldData.ChunkWidth - 1 && y >= 0 && y <= WorldData.ChunkHeight - 1 && z >= 0 && z <= WorldData.ChunkWidth - 1;
     }
 
-    private bool CheckVoxel(Vector3 pos)
+    private bool CheckVoxel(Vector3Int localPos)
     {
-        int x = Mathf.FloorToInt(pos.x);
-        int y = Mathf.FloorToInt(pos.y);
-        int z = Mathf.FloorToInt(pos.z);
+        if (IsVoxelInChunk(localPos.x, localPos.y, localPos.z))
+        {
+            return world.blockTypes[(int)cubes[localPos.x, localPos.y, localPos.z]].isSolid;
+        }
 
-        return !IsVoxelInChunk(x, y, z)
-            ? world.blockTypes[(int)world.GetCubeType(pos + Position)].isSolid
-            : world.blockTypes[(int)cubes[x, y, z]].isSolid;
+        Vector3 globalPos = localPos + Position;
+        return world.blockTypes[(int)world.GetCubeType(globalPos)].isSolid;
     }
-    private void AddVoxelToMeshData(Vector3 position)
+
+    private void AddVoxelToMeshData(Vector3Int position)
     {
         for (int p = 0; p < 6; p++)
             if (!CheckVoxel(position + WorldData.faceChecks[p]))
@@ -128,58 +127,47 @@ public class Chunk
         uvs.Add(new Vector2(x + WorldData.NormalizedBlockTextureSize, y + WorldData.NormalizedBlockTextureSize));
 
     }
+
+    public void EditVoxel(Vector3Int pos, BlockTypes newType)
+    {
+        pos.x -= Mathf.FloorToInt(chunkObject.transform.position.x);
+        pos.z -= Mathf.FloorToInt(chunkObject.transform.position.z);
+
+        cubes[pos.x, pos.y, pos.z] = newType;
+
+        UpdateSurroundingVoxels(pos);
+
+        UpdateChunk();
+    }
+
+    void UpdateSurroundingVoxels(Vector3Int pos)
+    {
+        for (int p = 0; p < 6; p++)
+        {
+            Vector3Int adjacentVoxel = pos + WorldData.faceChecks[p];
+
+            if (!IsVoxelInChunk(adjacentVoxel.x, adjacentVoxel.y, adjacentVoxel.z))
+            {
+                Chunk adjacentChunk = world.GetChunkFromVector3(adjacentVoxel + Position);
+                adjacentChunk?.UpdateChunk();
+            }
+            else
+            {
+                UpdateChunk();
+            }
+        }
+    }
+
+
+    public void UpdateChunk()
+    {
+        vertices.Clear();
+        triangles.Clear();
+        uvs.Clear();
+        vertexIndex = 0;
+
+        GenerateMeshData();
+
+        CreateMesh();
+    }
 }
-
-/*
-Cube vertices
-    front
-        (0,0,0)
-        (0,1,0)
-        (1,1,0)
-        (1,0,0)
-    top
-        (0,1,0)
-        (0,1,1)
-        (1,1,1)
-        (1,1,0)
-    right
-        (1,0,0)
-        (1,1,0)
-        (1,1,1)
-        (1,0,1)
-    left
-        (0,0,1)
-        (0,1,1)
-        (0,1,0)
-        (0,0,0)
-    back
-        (1,0,1)
-        (1,1,1)
-        (0,1,1)
-        (0,0,1)
-    bottom
-        (0,0,0)
-        (1,0,0)
-        (1,0,1)
-        (0,0,1)
-
-Cube triangles
-    front
-        0, 2, 1, 
-        0, 3, 2,
-    top
-        2, 3, 4,
-        2, 4, 5,
-    right
-        1, 2, 5,
-        1, 5, 6,
-    left
-        0, 7, 4,
-        0, 4, 3,
-    back
-        5, 4, 7,
-        5, 7, 6,
-    bottom
-        0, 6, 7,
-        0, 1, 6
-*/
