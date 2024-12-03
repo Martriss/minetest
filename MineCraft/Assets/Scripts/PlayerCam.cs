@@ -48,7 +48,7 @@ public class PlayerCam : MonoBehaviour
             // Destroy block.
             if (Input.GetMouseButtonDown(0))
             {
-                world.GetChunkFromVector3(highlightCube.position).EditVoxel(Vector3Int.FloorToInt(highlightCube.position), BlockTypes.Air);
+                world.GetChunkFromVector3(Vector3Int.FloorToInt(highlightCube.position)).EditVoxel(Vector3Int.FloorToInt(highlightCube.position), BlockTypes.Air);
             }
 
             // Place block.

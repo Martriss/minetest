@@ -78,6 +78,38 @@ public class World : MonoBehaviour
         int z = Mathf.FloorToInt(pos.z / WorldData.ChunkWidth);
         return chunks[x, z];
     }
+
+    public bool CheckForVoxel(Vector3 pos)
+    {
+
+        ChunkCoord thisChunk = new(pos);
+
+        if (!IsChunkInWorld(thisChunk) || pos.y < 0 || pos.y > WorldData.ChunkHeight)
+            return false;
+
+        if (chunks[thisChunk.x, thisChunk.z] != null && chunks[thisChunk.x, thisChunk.z].isVoxelMapPopulated)
+            return blockTypes[(int)chunks[thisChunk.x, thisChunk.z].GetVoxelFromGlobalVector3(pos)].isSolid;
+
+        return blockTypes[(int)GetCubeType(pos)].isSolid;
+
+    }
+
+    bool IsChunkInWorld(ChunkCoord coord)
+    {
+        if (coord.x > 0 && coord.x < WorldData.WorldLengthInChunks - 1 && coord.z > 0 && coord.z < WorldData.WorldLengthInChunks - 1)
+            return true;
+        else
+            return
+                false;
+    }
+
+    bool IsVoxelInWorld(Vector3 pos)
+    {
+        if (pos.x >= 0 && pos.x < WorldData.WorldLengthInCubes && pos.y >= 0 && pos.y < WorldData.ChunkHeight && pos.z >= 0 && pos.z < WorldData.WorldLengthInCubes)
+            return true;
+        else
+            return false;
+    }
 }
 
 // Not sure about this. Feels weird, but it is simpler for now

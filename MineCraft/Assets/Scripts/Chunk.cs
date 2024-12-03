@@ -13,7 +13,10 @@ public class Chunk
     private readonly List<Vector2> uvs = new();
     private int vertexIndex = 0;
 
-    private readonly BlockTypes[,,] cubes = new BlockTypes[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
+    public BlockTypes[,,] cubes = new BlockTypes[WorldData.ChunkWidth, WorldData.ChunkHeight, WorldData.ChunkWidth];
+    public Vector3 Position => chunkObject.transform.position;
+    public bool isVoxelMapPopulated = false;
+
 
     public Chunk(int x, int z, World world, int layer)
     {
@@ -34,8 +37,7 @@ public class Chunk
         chunkObject.layer = layer;
 
         GenerateTerrainData();
-        GenerateMeshData();
-        CreateMesh();
+        UpdateChunk();
     }
 
     private void GenerateTerrainData()
@@ -44,41 +46,47 @@ public class Chunk
             for (int z = 0; z < WorldData.ChunkWidth; z++)
                 for (int y = 0; y < WorldData.ChunkHeight; y++)
                     cubes[x, y, z] = world.GetCubeType(new Vector3(x, y, z) + chunkObject.transform.position);
+        isVoxelMapPopulated = true;
     }
 
-    private void GenerateMeshData()
+    private void UpdateChunk()
     {
+        ClearMeshData();
+
         for (int x = 0; x < WorldData.ChunkWidth; x++)
             for (int z = 0; z < WorldData.ChunkWidth; z++)
                 for (int y = 0; y < WorldData.ChunkHeight; y++)
                     if (cubes[x, y, z] != BlockTypes.Air)
-                        AddVoxelToMeshData(new(x, y, z));
+                        UpdateMeshData(new(x, y, z));
+        CreateMesh();
     }
-
-    public Vector3 Position => chunkObject.transform.position;
 
     private bool IsVoxelInChunk(int x, int y, int z)
     {
         return x >= 0 && x <= WorldData.ChunkWidth - 1 && y >= 0 && y <= WorldData.ChunkHeight - 1 && z >= 0 && z <= WorldData.ChunkWidth - 1;
     }
 
-    private bool CheckVoxel(Vector3Int localPos)
+    bool CheckVoxel(Vector3 pos)
     {
-        if (IsVoxelInChunk(localPos.x, localPos.y, localPos.z))
-        {
-            return world.blockTypes[(int)cubes[localPos.x, localPos.y, localPos.z]].isSolid;
-        }
 
-        Vector3 globalPos = localPos + Position;
-        return world.blockTypes[(int)world.GetCubeType(globalPos)].isSolid;
+        int x = Mathf.FloorToInt(pos.x);
+        int y = Mathf.FloorToInt(pos.y);
+        int z = Mathf.FloorToInt(pos.z);
+
+        if (!IsVoxelInChunk(x, y, z))
+            return world.CheckForVoxel(pos + Position);
+
+        return world.blockTypes[(int)cubes[x, y, z]].isSolid;
+
     }
 
-    private void AddVoxelToMeshData(Vector3Int position)
+
+    private void UpdateMeshData(Vector3Int position)
     {
         for (int p = 0; p < 6; p++)
             if (!CheckVoxel(position + WorldData.faceChecks[p]))
             {
-                byte blockID = (byte)cubes[(int)position.x, (int)position.y, (int)position.z];
+                byte blockID = (byte)cubes[position.x, position.y, position.z];
 
                 vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 0]]);
                 vertices.Add(position + WorldData.voxelVerts[WorldData.voxelTris[p, 1]]);
@@ -135,6 +143,17 @@ public class Chunk
 
         cubes[pos.x, pos.y, pos.z] = newType;
 
+        UpdateMeshData(pos);
+
+        for (int i = 0; i < 6; i++)
+        {
+            Vector3Int neighborPos = pos + WorldData.faceChecks[i];
+            if (IsVoxelInChunk(neighborPos.x, neighborPos.y, neighborPos.z))
+            {
+                UpdateMeshData(neighborPos);
+            }
+        }
+
         UpdateSurroundingVoxels(pos);
 
         UpdateChunk();
@@ -148,26 +167,68 @@ public class Chunk
 
             if (!IsVoxelInChunk(adjacentVoxel.x, adjacentVoxel.y, adjacentVoxel.z))
             {
-                Chunk adjacentChunk = world.GetChunkFromVector3(adjacentVoxel + Position);
+                Chunk adjacentChunk = world.GetChunkFromVector3(adjacentVoxel + Vector3Int.FloorToInt(Position));
                 adjacentChunk?.UpdateChunk();
-            }
-            else
-            {
-                UpdateChunk();
             }
         }
     }
 
-
-    public void UpdateChunk()
+    private void ClearMeshData()
     {
         vertices.Clear();
         triangles.Clear();
         uvs.Clear();
         vertexIndex = 0;
+    }
 
-        GenerateMeshData();
+    public BlockTypes GetVoxelFromGlobalVector3(Vector3 pos)
+    {
 
-        CreateMesh();
+        int xCheck = Mathf.FloorToInt(pos.x);
+        int yCheck = Mathf.FloorToInt(pos.y);
+        int zCheck = Mathf.FloorToInt(pos.z);
+
+        xCheck -= Mathf.FloorToInt(chunkObject.transform.position.x);
+        zCheck -= Mathf.FloorToInt(chunkObject.transform.position.z);
+
+        return cubes[xCheck, yCheck, zCheck];
+
+    }
+}
+
+public class ChunkCoord
+{
+    public int x;
+    public int z;
+
+    public ChunkCoord()
+    {
+        x = 0;
+        z = 0;
+    }
+
+    public ChunkCoord(int _x, int _z)
+    {
+        x = _x;
+        z = _z;
+    }
+
+    public ChunkCoord(Vector3 pos)
+    {
+        int xCheck = Mathf.FloorToInt(pos.x);
+        int zCheck = Mathf.FloorToInt(pos.z);
+
+        x = xCheck / WorldData.ChunkWidth;
+        z = zCheck / WorldData.ChunkWidth;
+    }
+
+    public bool Equals(ChunkCoord other)
+    {
+        if (other == null)
+            return false;
+        else if (other.x == x && other.z == z)
+            return true;
+        else
+            return false;
     }
 }
