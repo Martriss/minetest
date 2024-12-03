@@ -1,9 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class HotBar : MonoBehaviour {
+public class HotBar : MonoBehaviour
+{
 
     World world;
 
@@ -12,24 +11,32 @@ public class HotBar : MonoBehaviour {
     public ItemSlot[] itemSlots;
     public Image selectedItemImage;
 
+    public byte SelectedItem => itemSlots[slotIndex].itemID;
+
     int slotIndex = 0;
 
-    private void Start() {
+    private void Start()
+    {
 
         world = GameObject.Find("World").GetComponent<World>();
 
-        if (itemSlots == null || itemSlots.Length == 0) {
+        if (itemSlots == null || itemSlots.Length == 0)
+        {
             Debug.LogError("itemSlots is not initialized or is empty.");
             return;
         }
 
         // Populate itemSlots just for testing
-        foreach (ItemSlot slot in itemSlots) {
-            if (slot.itemID >= 0 && slot.itemID < world.blockTypes.Count) {
+        foreach (ItemSlot slot in itemSlots)
+        {
+            if (slot.itemID >= 0 && slot.itemID < world.blockTypes.Count)
+            {
                 slot.itemCount = 1;
                 slot.icon.sprite = world.blockTypes[slot.itemID].icon;
                 slot.icon.enabled = true;
-            } else {
+            }
+            else
+            {
                 slot.itemID = 255;
                 slot.icon.enabled = false;
             }
@@ -69,13 +76,15 @@ public class HotBar : MonoBehaviour {
         }
     }
 
-    private void Update() {
+    private void Update()
+    {
         if (itemSlots == null || itemSlots.Length == 0)
-            return;  
+            return;
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
 
-        if (scroll != 0) {
+        if (scroll != 0)
+        {
 
             if (scroll > 0)
                 slotIndex--;
@@ -87,10 +96,13 @@ public class HotBar : MonoBehaviour {
             if (slotIndex < 0)
                 slotIndex = itemSlots.Length - 1;
 
-            if (slotIndex >= 0 && slotIndex < itemSlots.Length) {
+            if (slotIndex >= 0 && slotIndex < itemSlots.Length)
+            {
                 highlight.position = itemSlots[slotIndex].icon.transform.position;
                 //UpdateSelectedItemImage();
-            } else {
+            }
+            else
+            {
                 Debug.LogError("slotIndex is out of range in Update.");
             }
         }
@@ -113,7 +125,7 @@ public class HotBar : MonoBehaviour {
     {
         if (slotIndex >= 0 && slotIndex < itemSlots.Length)
         {
-            if (itemSlots[slotIndex].itemID != 255) 
+            if (itemSlots[slotIndex].itemID != 255)
             {
                 itemSlots[slotIndex].itemCount -= count;
 
@@ -131,7 +143,7 @@ public class HotBar : MonoBehaviour {
                 {
                     UpdateItemSlotUI(slotIndex);
                 }
- 
+
                 Debug.Log($"Removed {count} item(s) from slot {slotIndex}. Remaining: {itemSlots[slotIndex].itemCount}");
             }
         }
@@ -150,7 +162,7 @@ public class HotBar : MonoBehaviour {
 
             if (slot.icon != null)
             {
-                slot.icon.enabled = slot.itemID != 255; 
+                slot.icon.enabled = slot.itemID != 255;
             }
 
             if (slot.itemCountText != null)
@@ -190,13 +202,13 @@ public class HotBar : MonoBehaviour {
 
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            if (itemSlots[i].itemID == itemID && itemSlots[i].itemCount < 64)  
+            if (itemSlots[i].itemID == itemID && itemSlots[i].itemCount < 64)
             {
                 int availableSpace = 64 - itemSlots[i].itemCount;
-                int amountToAdd = Mathf.Min(count, availableSpace); 
+                int amountToAdd = Mathf.Min(count, availableSpace);
 
                 itemSlots[i].itemCount += amountToAdd;
-                UpdateItemSlotUI(i);  
+                UpdateItemSlotUI(i);
                 Debug.Log($"Added {amountToAdd} items to slot {i}. Total count: {itemSlots[i].itemCount}.");
 
                 if (count > amountToAdd)
@@ -209,18 +221,18 @@ public class HotBar : MonoBehaviour {
 
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            if (itemSlots[i].itemID == 255) 
+            if (itemSlots[i].itemID == 255)
             {
                 itemSlots[i].itemID = itemID;
-                itemSlots[i].itemCount = Mathf.Min(count, 64);  
+                itemSlots[i].itemCount = Mathf.Min(count, 64);
                 itemSlots[i].icon.sprite = world.blockTypes[itemID].icon;
                 itemSlots[i].icon.enabled = true;
-                UpdateItemSlotUI(i); 
+                UpdateItemSlotUI(i);
                 Debug.Log($"Item {itemID} has been added to slot {i} with count {itemSlots[i].itemCount}.");
 
                 if (count > 64)
                 {
-                    AddItem(itemID, count - 64); 
+                    AddItem(itemID, count - 64);
                 }
                 return;
             }
@@ -231,7 +243,7 @@ public class HotBar : MonoBehaviour {
 
 }
 
-[System.Serializable] 
+[System.Serializable]
 public class ItemSlot
 {
     public byte itemID;

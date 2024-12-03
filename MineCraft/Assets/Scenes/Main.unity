@@ -2569,19 +2569,19 @@ MonoBehaviour:
     bottomFaceTexture: 1
     leftFaceTexture: 2
     rightFaceTexture: 2
-  - name: Sand
-    isSolid: 1
-    icon: {fileID: 21300012, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
-    blockPrefab: {fileID: 0}
-    backFaceTexture: 11
-    frontFaceTexture: 11
-    topFaceTexture: 11
-    bottomFaceTexture: 11
-    leftFaceTexture: 11
-    rightFaceTexture: 11
   - name: Bedrock
     isSolid: 1
     icon: {fileID: 21300010, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
+    backFaceTexture: 9
+    frontFaceTexture: 9
+    topFaceTexture: 9
+    bottomFaceTexture: 9
+    leftFaceTexture: 9
+    rightFaceTexture: 9
+  - name: Sand
+    isSolid: 1
+    icon: {fileID: 21300012, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
     blockPrefab: {fileID: 0}
     backFaceTexture: 10
     frontFaceTexture: 10
@@ -2593,22 +2593,12 @@ MonoBehaviour:
     isSolid: 1
     icon: {fileID: 21300008, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
     blockPrefab: {fileID: 0}
-    backFaceTexture: 13
-    frontFaceTexture: 13
-    topFaceTexture: 13
-    bottomFaceTexture: 13
-    leftFaceTexture: 13
-    rightFaceTexture: 13
-  - name: Wood
-    isSolid: 1
-    icon: {fileID: 21300006, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
-    blockPrefab: {fileID: 0}
-    backFaceTexture: 6
-    frontFaceTexture: 6
-    topFaceTexture: 6
-    bottomFaceTexture: 6
-    leftFaceTexture: 6
-    rightFaceTexture: 6
+    backFaceTexture: 11
+    frontFaceTexture: 11
+    topFaceTexture: 11
+    bottomFaceTexture: 11
+    leftFaceTexture: 11
+    rightFaceTexture: 11
   - name: Planks
     isSolid: 1
     icon: {fileID: 21300014, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
@@ -2619,6 +2609,16 @@ MonoBehaviour:
     bottomFaceTexture: 4
     leftFaceTexture: 4
     rightFaceTexture: 4
+  - name: Wood
+    isSolid: 1
+    icon: {fileID: 21300006, guid: 2822219ca9b3cfc40aec85f96a4e33cd, type: 3}
+    blockPrefab: {fileID: 0}
+    backFaceTexture: 5
+    frontFaceTexture: 5
+    topFaceTexture: 6
+    bottomFaceTexture: 6
+    leftFaceTexture: 5
+    rightFaceTexture: 5
 --- !u!4 &1701597017
 Transform:
   m_ObjectHideFlags: 0
@@ -2699,9 +2699,9 @@ MonoBehaviour:
   sensY: 400
   orientation: {fileID: 854389362}
   highlightCube: {fileID: 1083827023}
-  checkIncrement: 0.1
-  reach: 8
+  maxRayDistance: 5
   world: {fileID: 1701597016}
+  hotBar: {fileID: 785081285}
 --- !u!81 &1757285931
 AudioListener:
   m_ObjectHideFlags: 0

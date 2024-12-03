@@ -15,6 +15,7 @@ public class PlayerCam : MonoBehaviour
     private Vector3Int adjacentBlockPosition;
     public float maxRayDistance = 5f;
     public World world;
+    public HotBar hotBar;
 
     void Start()
     {
@@ -51,8 +52,8 @@ public class PlayerCam : MonoBehaviour
             }
 
             // Place block.
-            // if (Input.GetMouseButtonDown(1))
-            //     world.GetChunkFromVector3(adjacentBlockPosition).EditVoxel(adjacentBlockPosition, selectedBlockIndex);
+            if (Input.GetMouseButtonDown(1))
+                world.GetChunkFromVector3(adjacentBlockPosition).EditVoxel(adjacentBlockPosition, (BlockTypes)hotBar.SelectedItem);
         }
     }
 
