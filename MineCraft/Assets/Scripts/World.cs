@@ -7,8 +7,9 @@ public class World : MonoBehaviour
     public Material material;
     public int seed;
     public List<BlockType> blockTypes;
+    [SerializeField]
     private int internalSeed;
-    Chunk[,] chunks = new Chunk[WorldData.WorldLengthInChunks, WorldData.WorldLengthInChunks];
+    Chunk[,] chunks;
     public void Start()
     {
         GenerateWorld();
@@ -28,6 +29,8 @@ public class World : MonoBehaviour
 
     private void GenerateWorld()
     {
+        chunks = new Chunk[WorldData.WorldLengthInChunks, WorldData.WorldLengthInChunks];
+
         internalSeed = seed == 0 ? Random.Range(0, 100000) : seed;
 
         for (int x = 0; x < WorldData.WorldLengthInChunks; x++)
@@ -36,7 +39,7 @@ public class World : MonoBehaviour
                 chunks[x, z] = new Chunk(x, z, this, 6);
             }
 
-        player.position = new(WorldData.WorldLengthInCubes / 2, WorldData.ChunkHeight / 2, WorldData.WorldLengthInCubes / 2);
+        player.position = new(WorldData.WorldLengthInCubes / 2, 100, WorldData.WorldLengthInCubes / 2);
 
     }
 
@@ -51,7 +54,7 @@ public class World : MonoBehaviour
             return BlockTypes.Bedrock;
 
         // Base pass
-        int groundHeight = Mathf.FloorToInt(WorldData.ChunkHeight / 2 * Noise.Get2DPerlin(new Vector2(position.x, position.z), 0, WorldData.NoiseScale)) + WorldData.GroundHeight;
+        int groundHeight = Mathf.FloorToInt(WorldData.ChunkHeight / 2 * Noise.Get2DPerlin(new Vector2(position.x, position.z), internalSeed, WorldData.NoiseScale)) + WorldData.GroundHeight;
         BlockTypes type = BlockTypes.Air;
         if (yPos == groundHeight)
             type = BlockTypes.Grass;
@@ -65,7 +68,7 @@ public class World : MonoBehaviour
         // Cave pass
         if (type == BlockTypes.Stone)
         {
-            if (Noise.Get3DPerlin(position, 0, 0.1f, 0.5f))
+            if (Noise.Get3DPerlin(position, internalSeed, 0.1f, 0.5f))
                 type = BlockTypes.Air;
         }
 
