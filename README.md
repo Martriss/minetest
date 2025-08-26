@@ -1,2 +1,3 @@
-# Groupe de bernou_t 1039472
+# Minecraft
 
+School project to recreate minecraft procedural terrain generation in Unity.

@@ -2619,6 +2619,7 @@ MonoBehaviour:
     bottomFaceTexture: 6
     leftFaceTexture: 5
     rightFaceTexture: 5
+  internalSeed: 0
 --- !u!4 &1701597017
 Transform:
   m_ObjectHideFlags: 0
